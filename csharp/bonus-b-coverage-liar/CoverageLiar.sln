@@ -1,0 +1,33 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{8EE2E42E-B6C4-5790-BDEC-E73FE9CC5295}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoverageLiar", "src\CoverageLiar\CoverageLiar.csproj", "{9CA74E85-BFB3-5EB4-A7CC-2369BD4F4C78}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{ED71CE43-4C54-5EE7-B232-7B1B37264A4F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoverageLiar.Tests", "tests\CoverageLiar.Tests\CoverageLiar.Tests.csproj", "{FEFE8254-3681-58AF-934E-0A17A1D109BF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9CA74E85-BFB3-5EB4-A7CC-2369BD4F4C78}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9CA74E85-BFB3-5EB4-A7CC-2369BD4F4C78}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9CA74E85-BFB3-5EB4-A7CC-2369BD4F4C78}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9CA74E85-BFB3-5EB4-A7CC-2369BD4F4C78}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FEFE8254-3681-58AF-934E-0A17A1D109BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FEFE8254-3681-58AF-934E-0A17A1D109BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FEFE8254-3681-58AF-934E-0A17A1D109BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FEFE8254-3681-58AF-934E-0A17A1D109BF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{9CA74E85-BFB3-5EB4-A7CC-2369BD4F4C78} = {8EE2E42E-B6C4-5790-BDEC-E73FE9CC5295}
+		{FEFE8254-3681-58AF-934E-0A17A1D109BF} = {ED71CE43-4C54-5EE7-B232-7B1B37264A4F}
+	EndGlobalSection
+EndGlobal
