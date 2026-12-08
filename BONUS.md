@@ -2,6 +2,8 @@
 
 For pairs that finish early. Each language folder has two extra projects. Each project is self-contained: `cd` into it and install, test and mutate it exactly as you did for the String Calculator (see your language README and `MUTATION.md`).
 
+Java: the Gradle wrapper lives in `java/`, so inside a bonus project run `../gradlew` instead of `./gradlew` (for example `../gradlew pitest`).
+
 ```text
 <language>/bonus-a-password/        empty PasswordValidator, ready for TDD
 <language>/bonus-b-coverage-liar/   finished orderTotal with a weak test suite
@@ -21,7 +23,7 @@ When you have finished, run the mutation tool and kill the survivors, as in stag
 
 | Language | Coverage command (inside `bonus-b-coverage-liar/`) | Report |
 |---|---|---|
-| Java | `mvn test` | `target/site/jacoco/index.html` |
+| Java | `../gradlew test` | `build/reports/jacoco/test/html/index.html` |
 | Python | `pytest --cov --cov-report=term-missing` | terminal |
 | C# | `dotnet test --collect:"XPlat Code Coverage"` | `tests/CoverageLiar.Tests/TestResults/<id>/coverage.cobertura.xml` |
 | TypeScript | `npm run coverage` | terminal and `coverage/index.html` |
