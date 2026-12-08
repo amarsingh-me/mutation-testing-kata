@@ -15,9 +15,9 @@ Each language has a reference solution in `<language>/solution/`. It contains th
 From the repository root:
 
 ```bash
-# Java: JDK 21 + Maven
-cd java/solution && mvn test org.pitest:pitest-maven:mutationCoverage
-#   report: target/pit-reports/index.html
+# Java: JDK 21+ (Gradle wrapper included in java/)
+cd java/solution && ../gradlew test pitest
+#   report: build/reports/pitest/index.html
 
 # Python 3.10+
 cd python/solution && python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]" && pytest && mutmut run && mutmut results
