@@ -2,24 +2,26 @@
 
 ## Prerequisites
 
-- JDK 21
-- Maven 3.9 or later
+- JDK 21 or later
+- No Gradle install needed: the Gradle wrapper (`gradlew`) is included
 
 ## Install dependencies
 
 ```bash
 cd java
-mvn test-compile
+./gradlew testClasses
 ```
+
+On Windows, use `gradlew.bat` instead of `./gradlew`.
 
 ## Run all tests
 
 ```bash
-mvn test
+./gradlew test
 ```
 
 ## Run a single test
 
 ```bash
-mvn test -Dtest=StringCalculatorTest#canBeCreated
+./gradlew test --tests 'kata.StringCalculatorTest.canBeCreated'
 ```
