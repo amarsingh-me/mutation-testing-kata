@@ -1,0 +1,33 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{9C514C0D-4281-51CE-BCB7-E23AE3B1EAAC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KataSolution", "src\KataSolution\KataSolution.csproj", "{863195C9-C64A-57F3-B293-EAC318467A5B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{93F592ED-CF33-5D4A-A95A-B15418A7E487}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KataSolution.Tests", "tests\KataSolution.Tests\KataSolution.Tests.csproj", "{34A2698E-51B4-55A5-B4D8-131201A22237}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{863195C9-C64A-57F3-B293-EAC318467A5B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{863195C9-C64A-57F3-B293-EAC318467A5B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{863195C9-C64A-57F3-B293-EAC318467A5B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{863195C9-C64A-57F3-B293-EAC318467A5B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{34A2698E-51B4-55A5-B4D8-131201A22237}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{34A2698E-51B4-55A5-B4D8-131201A22237}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{34A2698E-51B4-55A5-B4D8-131201A22237}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{34A2698E-51B4-55A5-B4D8-131201A22237}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{863195C9-C64A-57F3-B293-EAC318467A5B} = {9C514C0D-4281-51CE-BCB7-E23AE3B1EAAC}
+		{34A2698E-51B4-55A5-B4D8-131201A22237} = {93F592ED-CF33-5D4A-A95A-B15418A7E487}
+	EndGlobalSection
+EndGlobal
