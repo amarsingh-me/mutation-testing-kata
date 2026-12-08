@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String Calculator Kata</title>
+<style>
+  :root { color-scheme: light dark; --accent: #2f6fdb; --muted: #777; --ok: #2e9d57; --err: #d0453a; --card: #8881; --line: #8884; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 760px; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .muted { color: var(--muted); }
+  form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input, select, button { font: inherit; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); }
+  input { flex: 1; min-width: 160px; }
+  input.mono { font-family: ui-monospace, monospace; }
+  button { background: var(--accent); color: white; border-color: var(--accent); cursor: pointer; }
+  button.link { background: none; color: var(--accent); border: none; padding: 0; }
+  .panel { border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 16px 0; }
+  .card { background: var(--card); border-radius: 10px; padding: 4px 18px 12px; margin: 14px 0; border-left: 4px solid var(--ok); }
+  .card.current { border-left-color: var(--accent); }
+  .card h2 { font-size: 1.1rem; }
+  .card .hash { font-size: .85rem; }
+  table { border-collapse: collapse; margin: 8px 0; }
+  th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+  code { font-family: ui-monospace, monospace; font-size: .92em; }
+  .msg { min-height: 1.5em; margin: 8px 0 0; }
+  .msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
+  .bar { height: 8px; background: var(--card); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .bar > div { height: 100%; background: var(--ok); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>String Calculator Kata</h1>
+<p class="muted">Rules are revealed one at a time. Implement only the rule in front of you.</p>
+
+<section id="auth" class="panel" hidden>
+  <h2 style="margin-top:0">Register your pair</h2>
+  <form id="register">
+    <input name="id" placeholder="Pair ID, e.g. team-rocket" required autocomplete="off">
+    <select name="language" id="language"></select>
+    <button>Register</button>
+  </form>
+  <p class="muted" style="margin-bottom:6px">Already registered? Log in with your pair ID.</p>
+  <form id="login">
+    <input name="id" placeholder="Pair ID" required autocomplete="off">
+    <button>Log in</button>
+  </form>
+  <p id="auth-msg" class="msg"></p>
+</section>
+
+<section id="game" hidden>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <strong id="who"></strong>
+      <span><span id="progress-text"></span> · <button class="link" id="logout">Log out</button></span>
+    </div>
+    <div class="bar"><div id="progress-bar"></div></div>
+  </div>
+
+  <div id="cards"></div>
+
+  <div id="submit-panel" class="panel">
+    <p style="margin-top:0">Finished the current rule with a <code>green:</code> commit? Paste its hash to unlock the next card.
+      <span class="muted">(<code>git log -1 --format=%h</code>)</span></p>
+    <form id="submit">
+      <input name="hash" class="mono" placeholder="e.g. 3f2a9c1" required autocomplete="off">
+      <button>Unlock next card</button>
+    </form>
+    <p id="submit-msg" class="msg"></p>
+  </div>
+  <p id="done" class="panel" hidden>🎉 You have finished every rule. Tell your facilitator.</p>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let pairId = localStorage.getItem('pairId');
+let lastUnlocked = null;
+
+async function api(path, { method = 'GET', body } = {}) {
+  const headers = { 'content-type': 'application/json' };
+  if (pairId) headers['x-pair-id'] = pairId;
+  const res = await fetch(path, { method, headers, body: body && JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { status: res.status });
+  return data;
+}
+
+function say(el, text, kind) { el.textContent = text; el.className = `msg ${kind || ''}`; }
+
+function showAuth() {
+  $('auth').hidden = false;
+  $('game').hidden = true;
+}
+
+function render(me) {
+  pairId = me.id;
+  localStorage.setItem('pairId', me.id);
+  $('auth').hidden = true;
+  $('game').hidden = false;
+  $('who').textContent = `${me.id} · ${me.language}`;
+  const finished = me.submissions.length;
+  $('progress-text').textContent = me.done ? `all ${me.totalCards} rules done` : `card ${me.unlocked} of ${me.totalCards}`;
+  $('progress-bar').style.width = `${(finished / me.totalCards) * 100}%`;
+
+  const hashes = new Map(me.submissions.map((s) => [s.card, s]));
+  const cards = $('cards');
+  cards.replaceChildren(...me.cards.slice().reverse().map((c) => {
+    const div = document.createElement('div');
+    const sub = hashes.get(c.number);
+    div.className = `card${sub ? '' : ' current'}`;
+    div.innerHTML = c.html; // rendered and escaped server-side from RULE_CARDS.md
+    if (sub) {
+      const p = document.createElement('p');
+      p.className = 'hash muted';
+      p.textContent = sub.hash ? `✓ done at commit ${sub.hash}` : '✓ unlocked by the facilitator';
+      div.append(p);
+    }
+    return div;
+  }));
+
+  $('submit-panel').hidden = me.done;
+  $('done').hidden = !me.done;
+  if (lastUnlocked !== null && me.unlocked !== lastUnlocked) say($('submit-msg'), '');
+  lastUnlocked = me.unlocked;
+}
+
+async function refresh() {
+  if (!pairId) return showAuth();
+  try {
+    render(await api('/api/me'));
+  } catch (err) {
+    if (err.status === 404) { pairId = null; localStorage.removeItem('pairId'); showAuth(); }
+  }
+}
+
+$('register').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try { render(await api('/api/register', { method: 'POST', body: { id: f.get('id'), language: f.get('language') } })); }
+  catch (err) { say($('auth-msg'), err.message, 'err'); }
+});
+
+$('login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try { render(await api('/api/login', { method: 'POST', body: { id: new FormData(e.target).get('id') } })); }
+  catch (err) { say($('auth-msg'), err.message, 'err'); }
+});
+
+$('submit').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const me = await api('/api/submit', { method: 'POST', body: { hash: new FormData(e.target).get('hash') } });
+    render(me);
+    e.target.reset();
+    say($('submit-msg'), me.done ? 'Last rule done!' : `Card ${me.unlocked} unlocked.`, 'ok');
+  } catch (err) { say($('submit-msg'), err.message, 'err'); }
+});
+
+$('logout').addEventListener('click', () => { pairId = null; localStorage.removeItem('pairId'); lastUnlocked = null; showAuth(); });
+
+api('/api/config').then(({ languages }) => {
+  $('language').replaceChildren(...languages.map((l) => new Option(l, l)));
+});
+refresh();
+setInterval(refresh, 10_000);
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 ## Before the session
 
 - Push `main`, `level-3-mutation` and `bonus` to the remote the participants clone. **Never push `facilitator`** there.
-- Print `RULE_CARDS.md` and cut it into cards.
+- Print `RULE_CARDS.md` and cut it into cards, or run the progress server (`cd facilitator/server && npm start`, see `facilitator/README.md`) to hand out String Calculator rules 1–7 on screen.
 - Have a scoreboard ready (whiteboard or shared sheet): one row per pair, one column per scoring line below.
 - Check your demo: on `facilitator`, run the mutation tool on the bonus B coverage liar in your demo language (see `facilitator/README.md`).
 

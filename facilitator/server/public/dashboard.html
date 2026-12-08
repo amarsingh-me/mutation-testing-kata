@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kata dashboard</title>
+<style>
+  :root { color-scheme: light dark; --accent: #2f6fdb; --muted: #777; --ok: #2e9d57; --err: #d0453a; --soft: #8881; --line: #8884; }
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 0; padding: 24px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .muted { color: var(--muted); }
+  .summary { display: flex; gap: 24px; margin: 12px 0 20px; flex-wrap: wrap; }
+  .summary div strong { font-size: 1.4rem; display: block; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: middle; }
+  th { font-weight: 600; font-size: .85rem; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--line); margin-right: 6px; }
+  .dot.on { background: var(--ok); }
+  .bar { width: 140px; height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  .bar > div { height: 100%; background: var(--ok); }
+  .hashes { display: flex; gap: 4px; flex-wrap: wrap; }
+  .hashes code { font: .8rem ui-monospace, monospace; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+  .hashes code.manual { color: var(--muted); font-style: italic; }
+  button { font: inherit; font-size: .85rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: none; cursor: pointer; }
+  button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  #token-form { display: flex; gap: 8px; margin-top: 12px; }
+  #token-form input { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); min-width: 280px; }
+  .err { color: var(--err); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Kata dashboard</h1>
+<p class="muted">String Calculator progress. Refreshes every 5 seconds. Online = seen in the last 30 seconds.</p>
+
+<form id="token-form" hidden>
+  <input name="token" placeholder="Facilitator token (printed when the server starts)" required>
+  <button class="primary">Open</button>
+</form>
+<p id="msg" class="err"></p>
+
+<div id="board" hidden>
+  <div class="summary">
+    <div><strong id="s-pairs">0</strong><span class="muted">pairs</span></div>
+    <div><strong id="s-online">0</strong><span class="muted">online</span></div>
+    <div><strong id="s-done">0</strong><span class="muted">finished</span></div>
+  </div>
+  <table>
+    <thead><tr><th>Pair</th><th>Language</th><th>Status</th><th>Progress</th><th>Commits per card</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fromUrl = new URLSearchParams(location.search).get('token');
+if (fromUrl) { localStorage.setItem('facilitatorToken', fromUrl); history.replaceState(null, '', location.pathname); }
+let token = localStorage.getItem('facilitatorToken');
+
+async function api(path, method = 'GET') {
+  const res = await fetch(path, { method, headers: { authorization: `Bearer ${token}` } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { status: res.status });
+  return data;
+}
+
+function ago(iso) {
+  const s = Math.round((Date.now() - Date.parse(iso)) / 1000);
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  return new Date(iso).toLocaleTimeString();
+}
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function row(p, total) {
+  const finished = p.submissions.length;
+  const status = el('td', {}, el('span', { className: `dot${p.online ? ' on' : ''}` }), p.online ? 'online' : `seen ${ago(p.lastSeen)}`);
+  const bar = el('span', { className: 'bar' }, el('div', { style: `width:${(finished / total) * 100}%` }));
+  const progress = el('td', { title: p.currentCard || '' }, bar, p.done ? `done (${total}/${total})` : `card ${p.unlocked}/${total}`);
+  const hashes = el('td', {}, el('div', { className: 'hashes' }, ...p.submissions.map((s) =>
+    el('code', {
+      className: s.hash ? '' : 'manual',
+      title: `Card ${s.card} · ${s.hash ?? 'unlocked by facilitator'} · ${new Date(s.at).toLocaleTimeString()}`,
+    }, `${s.card}:${s.hash ? s.hash.slice(0, 7) : 'manual'}`))));
+  const act = async (action) => {
+    try { await api(`/api/admin/pairs/${encodeURIComponent(p.id)}/${action}`, 'POST'); load(); }
+    catch (err) { $('msg').textContent = err.message; }
+  };
+  const unlock = el('button', { textContent: 'Unlock next', disabled: p.done, onclick: () => act('unlock') });
+  const relock = el('button', { textContent: 'Relock', disabled: finished === 0, onclick: () => act('relock') });
+  return el('tr', {}, el('td', {}, el('strong', { textContent: p.id })), el('td', { textContent: p.language }),
+    status, progress, hashes, el('td', { style: 'white-space:nowrap' }, unlock, ' ', relock));
+}
+
+async function load() {
+  if (!token) { $('token-form').hidden = false; return; }
+  try {
+    const { pairs, totalCards } = await api('/api/admin/pairs');
+    pairs.sort((a, b) => b.submissions.length - a.submissions.length || a.registeredAt.localeCompare(b.registeredAt));
+    $('rows').replaceChildren(...pairs.map((p) => row(p, totalCards)));
+    $('s-pairs').textContent = pairs.length;
+    $('s-online').textContent = pairs.filter((p) => p.online).length;
+    $('s-done').textContent = pairs.filter((p) => p.done).length;
+    $('board').hidden = false;
+    $('token-form').hidden = true;
+    $('msg').textContent = '';
+  } catch (err) {
+    $('msg').textContent = err.message;
+    if (err.status === 401) { token = null; localStorage.removeItem('facilitatorToken'); $('board').hidden = true; $('token-form').hidden = false; }
+  }
+}
+
+$('token-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  token = new FormData(e.target).get('token').trim();
+  localStorage.setItem('facilitatorToken', token);
+  load();
+});
+
+load();
+setInterval(load, 5_000);
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "kata-progress-server",
+  "private": true,
+  "description": "Serves the String Calculator rule cards one at a time and shows the facilitator each pair's progress.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
