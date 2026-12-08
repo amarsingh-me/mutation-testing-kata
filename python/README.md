@@ -22,5 +22,5 @@ pytest
 ## Run a single test
 
 ```bash
-pytest tests/test_string_calculator.py::test_can_be_created
+pytest tests/test_string_calculator.py::test_can_be_created_and_add_returns_an_int
 ```
