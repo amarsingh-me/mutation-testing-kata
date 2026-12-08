@@ -27,9 +27,9 @@ Then follow the section for your language. Run each command from inside your lan
 
 | | |
 |---|---|
-| Install | `mvn test-compile` (the `pitest-maven` plugin and `pitest-junit5-plugin` are already in `pom.xml`) |
-| Run | `mvn test-compile org.pitest:pitest-maven:mutationCoverage` |
-| Report | `target/pit-reports/index.html` (also `mutations.xml`) |
+| Install | `./gradlew testClasses` (the `info.solidsoft.pitest` Gradle plugin, with `pitest-junit5-plugin`, is already in `build.gradle.kts`) |
+| Run | `./gradlew pitest` |
+| Report | `build/reports/pitest/index.html` (also `mutations.xml`) |
 
 **How to read it:** the console prints a summary (`Generated N mutations Killed M (x%)`). In the HTML report, click `StringCalculator.java`. Lines are coloured: green means every mutant on that line was killed, red means at least one survived or had no coverage. Underneath the code, each mutant is listed with its line, the mutator that made it (for example "changed conditional boundary") and its status: `KILLED`, `SURVIVED` or `NO_COVERAGE`.
 
