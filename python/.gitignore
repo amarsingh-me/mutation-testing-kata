@@ -9,3 +9,5 @@ dist/
 htmlcov/
 .idea/
 .vscode/
+mutants/
+.mutmut-cache

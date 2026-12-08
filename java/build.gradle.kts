@@ -1,5 +1,6 @@
 plugins {
     java
+    id("info.solidsoft.pitest") version "1.19.0"
 }
 
 group = "kata"
@@ -22,4 +23,14 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+pitest {
+    pitestVersion = "1.30.2"
+    junit5PluginVersion = "1.2.3"
+    targetClasses = setOf("kata.StringCalculator")
+    targetTests = setOf("kata.*Test")
+    outputFormats = setOf("HTML", "XML")
+    timestampedReports = false
+    failWhenNoMutations = false
 }
