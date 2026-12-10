@@ -59,8 +59,6 @@
     <div class="bar"><div id="progress-bar"></div></div>
   </div>
 
-  <div id="cards"></div>
-
   <div id="submit-panel" class="panel">
     <p style="margin-top:0">Finished the current rule with a <code>green:</code> commit? Paste its hash to unlock the next card.
       <span class="muted">(<code>git log -1 --format=%h</code>)</span></p>
@@ -71,6 +69,8 @@
     <p id="submit-msg" class="msg"></p>
   </div>
   <p id="done" class="panel" hidden>🎉 You have finished every rule. Tell your facilitator.</p>
+
+  <div id="cards"></div>
 </section>
 
 <script>

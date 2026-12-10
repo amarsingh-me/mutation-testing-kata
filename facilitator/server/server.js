@@ -130,7 +130,7 @@ function lanAddresses() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT ?? 3000);
+  const port = Number(process.env.PORT ?? 4000);
   const dataFile = process.env.DATA_FILE ?? fileURLToPath(new URL('./data/progress.json', import.meta.url));
   const cards = loadCards();
   const store = new Store(dataFile, { totalCards: cards.length });

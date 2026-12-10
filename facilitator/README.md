@@ -45,8 +45,8 @@ Node 22+, no `npm install` needed:
 cd facilitator/server && npm start
 ```
 
-- The server prints the addresses to share with participants (`http://<your-laptop-ip>:3000/`) and the dashboard link with its token. Keep the dashboard link to yourself.
+- The server prints the addresses to share with participants (`http://<your-laptop-ip>:4000/`) and the dashboard link with its token. Keep the dashboard link to yourself.
 - The dashboard shows each pair's language, whether it is online, its current card and the commit it gave for each card, so you can check them against its `git log`. **Unlock next** skips a card without a hash; **Relock** undoes the latest unlock, so the pair can send that hash again (useful after a typo).
 - Progress is written to `facilitator/server/data/progress.json` after every change. If the server stops, run `npm start` again and it carries on where it was, with the same token. Delete that file to start a fresh session.
-- Optional settings: `PORT` (default 3000), `FACILITATOR_TOKEN` (overrides the stored token), `DATA_FILE` (where progress is saved).
+- Optional settings: `PORT` (default 4000), `FACILITATOR_TOKEN` (overrides the stored token), `DATA_FILE` (where progress is saved).
 - Tests: `npm test`.

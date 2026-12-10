@@ -61,12 +61,11 @@ An empty string returns 0.
 
 ## String Calculator: Rule 6
 
-**Numbers bigger than 1000 are ignored. 1000 itself still counts.**
+**Numbers bigger than 1000 are ignored.**
 
 | Input | Output |
 |---|---|
 | `add("2,1001")` | `2` |
-| `add("2,1000")` | `1002` |
 
 ---
 
